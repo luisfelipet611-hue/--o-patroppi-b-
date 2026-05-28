@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<!-- saved from url=(0057)file:///C:/Users/Luis%20Felipe/cursojs/.vscode/aula3.html -->
+<html lang="pt-BR"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FORGE — Coach IA</title>
+<link href="./FORGE — Coach IA_files/css2" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#080808;--surface:#111;--s2:#181818;--s3:#222;
+  --border:rgba(255,255,255,0.07);--border2:rgba(255,255,255,0.13);
+  --text:#efefef;--muted:#777;--muted2:#555;
+  --accent:#c8f53a;--accent2:#a5d020;
+  --red:#f04545;--blue:#4da6ff;--orange:#ff8c42;--purple:#b06fff;
+  --fd:'Bebas Neue',sans-serif;--fb:'DM Sans',sans-serif;
+  --r:12px;--rs:8px;
+}
+body{background:var(--bg);color:var(--text);font-family:var(--fb);min-height:100vh;display:flex;flex-direction:column;overflow-x:hidden}
+
+/* HEADER */
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:100;gap:12px}
+.logo{font-family:var(--fd);font-size:26px;letter-spacing:3px;color:var(--accent);white-space:nowrap}
+.logo span{color:var(--text)}
+.badges{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.badge{background:var(--s2);border:1px solid var(--border2);border-radius:20px;padding:3px 11px;font-size:11px;color:var(--muted);white-space:nowrap}
+.badge strong{color:var(--accent)}
+
+/* APP LAYOUT */
+.app{display:grid;grid-template-columns:250px 1fr;flex:1;height:calc(100vh - 57px)}
+
+/* SIDEBAR */
+.sb{border-right:1px solid var(--border);overflow-y:auto;padding:16px 12px;display:flex;flex-direction:column;gap:6px}
+.sb-sec{font-size:10px;font-weight:600;letter-spacing:2px;color:var(--muted2);padding:8px 8px 4px;text-transform:uppercase}
+.nb{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--rs);border:none;background:transparent;color:var(--muted);font-family:var(--fb);font-size:13px;cursor:pointer;transition:all .15s;width:100%;text-align:left}
+.nb:hover{background:var(--s2);color:var(--text)}
+.nb.active{background:var(--s2);color:var(--accent);border-left:2px solid var(--accent)}
+.nb-icon{font-size:15px;width:20px;text-align:center}
+.qs{margin-top:auto;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+.qs-title{font-size:10px;letter-spacing:2px;color:var(--muted2);text-transform:uppercase;margin-bottom:10px}
+.sr{display:flex;justify-content:space-between;align-items:center;padding:3px 0;font-size:12px}
+.sl{color:var(--muted)}.sv{font-weight:500}
+.sv.g{color:var(--accent)}.sv.o{color:var(--orange)}
+
+/* MAIN */
+.main{overflow-y:auto;display:flex;flex-direction:column}
+.view{display:none;flex-direction:column}
+.view.active{display:flex}
+
+/* ===== CHAT ===== */
+.ch-hdr{padding:18px 24px 14px;border-bottom:1px solid var(--border);flex-shrink:0}
+.ch-hdr h2{font-family:var(--fd);font-size:22px;letter-spacing:1px}
+.ch-hdr p{font-size:12px;color:var(--muted);margin-top:3px}
+.msgs{flex:1;overflow-y:auto;padding:18px 24px;display:flex;flex-direction:column;gap:14px;min-height:0}
+.msg{display:flex;gap:10px;max-width:82%}
+.msg.u{align-self:flex-end;flex-direction:row-reverse}
+.av{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;font-weight:700}
+.av.coach{background:var(--accent);color:#000}
+.av.u{background:var(--s3);color:var(--text)}
+.bubble{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:11px 15px;font-size:13px;line-height:1.65;word-break:break-word}
+.msg.u .bubble{background:var(--s2);border-color:var(--border2)}
+.bubble strong{color:var(--accent)}
+.bubble em{color:var(--orange);font-style:normal}
+.bubble ul{padding-left:16px;margin-top:6px}
+.bubble li{margin-bottom:3px}
+.bubble .tip{display:inline-block;margin-top:8px;background:rgba(200,245,58,.08);border:1px solid rgba(200,245,58,.2);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--accent)}
+
+/* typing dots */
+.dots{display:flex;align-items:center;gap:4px;padding:4px 0}
+.dots span{width:6px;height:6px;background:var(--muted);border-radius:50%;animation:bonce 1.2s infinite}
+.dots span:nth-child(2){animation-delay:.2s}
+.dots span:nth-child(3){animation-delay:.4s}
+@keyframes bonce{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-6px);opacity:1}}
+
+.qp-wrap{padding:0 24px 10px;display:flex;gap:7px;flex-wrap:wrap;flex-shrink:0}
+.qp{background:var(--s2);border:1px solid var(--border);border-radius:20px;color:var(--text);font-size:11px;padding:5px 13px;cursor:pointer;font-family:var(--fb);transition:all .15s}
+.qp:hover{border-color:var(--accent);color:var(--accent)}
+.inp-area{padding:12px 24px;border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;flex-shrink:0}
+.ci{flex:1;background:var(--s2);border:1px solid var(--border2);border-radius:12px;padding:11px 15px;color:var(--text);font-family:var(--fb);font-size:13px;resize:none;min-height:44px;max-height:120px;outline:none;transition:border-color .2s}
+.ci:focus{border-color:var(--accent)}
+.ci::placeholder{color:var(--muted)}
+.sb-btn{background:var(--accent);border:none;border-radius:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:all .2s;flex-shrink:0;color:#000;font-weight:700}
+.sb-btn:hover{background:var(--accent2);transform:scale(1.05)}
+.sb-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ===== DASHBOARD ===== */
+.dc{padding:22px;display:flex;flex-direction:column;gap:18px}
+.dc h2{font-family:var(--fd);font-size:26px;letter-spacing:1px}
+.dc p.sub{color:var(--muted);font-size:13px;margin-top:3px}
+.mg{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.mc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.mc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--accent)}
+.mc.red::before{background:var(--red)}.mc.blue::before{background:var(--blue)}.mc.org::before{background:var(--orange)}
+.mlbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:7px}
+.mval{font-family:var(--fd);font-size:32px;letter-spacing:1px;line-height:1}
+.msub{font-size:11px;color:var(--muted);margin-top:4px}
+.msub span{color:var(--accent)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.ct{font-family:var(--fd);font-size:17px;letter-spacing:1px;margin-bottom:14px}
+.ct small{font-family:var(--fb);font-size:12px;color:var(--muted);letter-spacing:0;font-weight:400;margin-left:6px}
+.pi{margin-bottom:12px}
+.pl{display:flex;justify-content:space-between;font-size:12px;margin-bottom:5px}
+.pl span:last-child{color:var(--muted)}
+.pb{height:5px;background:var(--s3);border-radius:3px;overflow:hidden}
+.pf{height:100%;border-radius:3px;background:var(--accent);transition:width .8s ease}
+.pf.b{background:var(--blue)}.pf.o{background:var(--orange)}
+
+/* TIMELINE */
+.tl{display:flex;flex-direction:column;gap:0}
+.ti{display:flex;gap:14px;padding-bottom:18px;position:relative}
+.ti:last-child{padding-bottom:0}
+.td{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0;position:relative;z-index:1;background:var(--surface);color:var(--muted)}
+.td.active{border-color:var(--accent);color:var(--accent)}
+.td.done{background:var(--accent);border-color:var(--accent);color:#000;font-weight:700}
+.tline{position:absolute;left:11px;top:26px;bottom:0;width:2px;background:var(--border)}
+.ti:last-child .tline{display:none}
+.tic{flex:1;padding-top:3px}
+.tit{font-weight:500;font-size:13px;margin-bottom:2px}
+.tim{font-size:11px;color:var(--muted)}
+.ttag{display:inline-block;margin-top:5px;font-size:10px;padding:2px 9px;border-radius:10px;background:var(--s3);color:var(--muted)}
+.ttag.active{background:rgba(200,245,58,.1);color:var(--accent)}
+
+/* ===== DIETA ===== */
+.diet-wrap{padding:22px;display:flex;flex-direction:column;gap:16px}
+.diet-wrap h2{font-family:var(--fd);font-size:26px;letter-spacing:1px}
+.phase-tabs{display:flex;gap:8px}
+.ptab{background:var(--s2);border:1px solid var(--border);border-radius:20px;padding:6px 16px;font-size:12px;cursor:pointer;font-family:var(--fb);color:var(--muted);transition:all .15s}
+.ptab.active{background:rgba(200,245,58,.1);border-color:var(--accent);color:var(--accent)}
+.ptab.cut.active{background:rgba(255,140,66,.1);border-color:var(--orange);color:var(--orange)}
+.meals-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.meal-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.meal-header{padding:12px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.meal-time{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px}
+.meal-name{font-weight:600;font-size:14px;margin-top:2px}
+.meal-kcal{font-family:var(--fd);font-size:20px;color:var(--accent);letter-spacing:1px}
+.meal-kcal.cut{color:var(--orange)}
+.meal-body{padding:12px 16px}
+.food-item{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border);font-size:12px}
+.food-item:last-child{border-bottom:none}
+.food-name{color:var(--text)}
+.food-macro{color:var(--muted);font-size:11px;text-align:right}
+.day-total{background:var(--s2);border:1px solid var(--border);border-radius:var(--r);padding:14px 20px;display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.dt-item{text-align:center}
+.dt-val{font-family:var(--fd);font-size:24px;letter-spacing:1px}
+.dt-val.g{color:var(--accent)}.dt-val.o{color:var(--orange)}.dt-val.b{color:var(--blue)}.dt-val.p{color:var(--purple)}
+.dt-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-top:2px}
+.dt-sep{width:1px;height:36px;background:var(--border)}
+
+/* ===== PLANO ===== */
+.plan-wrap{padding:22px;display:flex;flex-direction:column;gap:16px}
+.plan-wrap h2{font-family:var(--fd);font-size:26px;letter-spacing:1px}
+.plan-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pc{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px}
+.ph{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pd{width:9px;height:9px;border-radius:50%}
+.pd.b{background:var(--accent)}.pd.c{background:var(--orange)}
+.pc h3{font-family:var(--fd);font-size:20px;letter-spacing:1px;margin-bottom:14px}
+.prow{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.prow:last-child{border-bottom:none}
+.prow label{color:var(--muted)}
+.mt{width:100%;border-collapse:collapse;font-size:12px}
+.mt th{text-align:left;padding:8px 10px;font-size:10px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);border-bottom:1px solid var(--border)}
+.mt td{padding:9px 10px;border-bottom:1px solid var(--border)}
+.mt tr:last-child td{border-bottom:none}
+.mv{font-weight:600}.mv.g{color:var(--accent)}.mv.o{color:var(--orange)}
+
+/* ===== TREINOS ===== */
+.wo-wrap{padding:22px;display:flex;flex-direction:column;gap:14px}
+.wo-wrap h2{font-family:var(--fd);font-size:26px;letter-spacing:1px}
+.wgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.wd{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;transition:all .2s}
+.wd:hover{border-color:var(--border2);transform:translateY(-2px)}
+.wd.rest{opacity:.45;cursor:default}
+.wd.rest:hover{transform:none}
+.dl{font-size:10px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:6px}
+.dn{font-family:var(--fd);font-size:19px;letter-spacing:1px;margin-bottom:6px}
+.dm{font-size:12px;color:var(--accent)}
+.exlist{margin-top:16px;display:none}
+.exlist.vis{display:block}
+.ex{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:14px 18px;margin-bottom:8px;display:flex;align-items:center;gap:14px}
+.en{width:30px;height:30px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;flex-shrink:0;color:var(--accent)}
+.ei{flex:1}
+.ename{font-weight:500;font-size:13px;margin-bottom:2px}
+.edet{font-size:11px;color:var(--muted)}
+.esets{font-family:var(--fd);font-size:19px;letter-spacing:1px;color:var(--accent);text-align:right}
+.esets small{display:block;font-family:var(--fb);font-size:10px;color:var(--muted);letter-spacing:0}
+
+/* scrollbar */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--s3);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="logo">FOR<span>GE</span></div>
+  <div class="badges">
+    <div class="badge">Fase: <strong>BULK</strong></div>
+    <div class="badge">Semana <strong>1</strong> de 28</div>
+    <div class="badge">Meta: <strong>80 kg / 8% gord.</strong></div>
+    <div class="badge">14 anos · 70 kg · 16%</div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="sb">
+    <div class="sb-sec">Menu</div>
+    <button class="nb" data-view="dashboard">
+      <span class="nb-icon">📊</span> Dashboard
+    </button>
+    <button class="nb" data-view="chat">
+      <span class="nb-icon">🤖</span> Coach IA
+    </button>
+    <button class="nb" data-view="dieta">
+      <span class="nb-icon">🥗</span> Rotina Alimentar
+    </button>
+    <button class="nb" data-view="plano">
+      <span class="nb-icon">📋</span> Meu Plano
+    </button>
+    <button class="nb active" data-view="treino">
+      <span class="nb-icon">💪</span> Treinos
+    </button>
+
+    <div class="qs">
+      <div class="qs-title">Seus dados</div>
+      <div class="sr"><span class="sl">Peso atual</span><span class="sv">70 kg</span></div>
+      <div class="sr"><span class="sl">Gordura</span><span class="sv">16%</span></div>
+      <div class="sr"><span class="sl">Massa magra</span><span class="sv">58.8 kg</span></div>
+      <div class="sr"><span class="sl">Meta gordura</span><span class="sv g">8%</span></div>
+      <div class="sr"><span class="sl">Fase</span><span class="sv g">BULK ▲</span></div>
+      <div class="sr"><span class="sl">Calorias</span><span class="sv">2.900 kcal</span></div>
+      <div class="sr"><span class="sl">Proteína</span><span class="sv">126g/dia</span></div>
+    </div>
+  </div>
+
+  <div class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view" id="view-dashboard">
+      <div class="dc">
+        <div>
+          <h2>Dashboard</h2>
+          <p class="sub">Semana 1 do Ciclo 1 — Bulk limpo rumo a 80 kg / 8% gordura</p>
+        </div>
+        <div class="mg">
+          <div class="mc">
+            <div class="mlbl">Peso atual</div>
+            <div class="mval">70<span style="font-size:17px">kg</span></div>
+            <div class="msub">Meta bulk: <span>75 kg</span></div>
+          </div>
+          <div class="mc red">
+            <div class="mlbl">Gordura corporal</div>
+            <div class="mval">16<span style="font-size:17px">%</span></div>
+            <div class="msub">Meta final: <span style="color:var(--red)">8%</span></div>
+          </div>
+          <div class="mc blue">
+            <div class="mlbl">Massa magra</div>
+            <div class="mval">58.8<span style="font-size:17px">kg</span></div>
+            <div class="msub">Meta: <span style="color:var(--blue)">~73.6 kg</span></div>
+          </div>
+          <div class="mc org">
+            <div class="mlbl">Progresso geral</div>
+            <div class="mval">0<span style="font-size:17px">%</span></div>
+            <div class="msub">~<span style="color:var(--orange)">28 meses</span> no total</div>
+          </div>
+        </div>
+        <div class="two">
+          <div class="card">
+            <div class="ct">Metas de Progresso</div>
+            <div class="pi">
+              <div class="pl"><span>Ganho muscular</span><span>0 / ~15 kg</span></div>
+              <div class="pb"><div class="pf" style="width:1%"></div></div>
+            </div>
+            <div class="pi">
+              <div class="pl"><span>Peso total</span><span>70 / 80 kg</span></div>
+              <div class="pb"><div class="pf b" style="width:87%"></div></div>
+            </div>
+            <div class="pi">
+              <div class="pl"><span>Gordura: 16% → 8%</span><span>0% reduzido</span></div>
+              <div class="pb"><div class="pf o" style="width:0%"></div></div>
+            </div>
+            <div class="pi">
+              <div class="pl"><span>Ciclo 1 Bulk</span><span>Semana 1/24</span></div>
+              <div class="pb"><div class="pf" style="width:4%"></div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="ct">Ciclos <small>~28 meses</small></div>
+            <div class="tl">
+              <div class="ti">
+                <div style="position:relative"><div class="td active">1</div><div class="tline"></div></div>
+                <div class="tic"><div class="tit">Ciclo 1 — Bulk</div><div class="tim">6 meses · 2.900 kcal</div><div class="ttag active">● Agora</div></div>
+              </div>
+              <div class="ti">
+                <div style="position:relative"><div class="td">2</div><div class="tline"></div></div>
+                <div class="tic"><div class="tit">Ciclo 1 — Cutting</div><div class="tim">3 meses · 2.300 kcal</div><div class="ttag">Mês 7–9</div></div>
+              </div>
+              <div class="ti">
+                <div style="position:relative"><div class="td">3</div><div class="tline"></div></div>
+                <div class="tic"><div class="tit">Ciclo 2 — Bulk</div><div class="tim">6 meses · 3.000 kcal</div><div class="ttag">Mês 10–15</div></div>
+              </div>
+              <div class="ti">
+                <div style="position:relative"><div class="td">4</div><div class="tline"></div></div>
+                <div class="tic"><div class="tit">Ciclo 2 — Cutting</div><div class="tim">3 meses · 2.400 kcal</div><div class="ttag">Mês 16–18</div></div>
+              </div>
+              <div class="ti">
+                <div style="position:relative"><div class="td">5</div><div class="tline"></div></div>
+                <div class="tic"><div class="tit">Ciclo 3 — Bulk + Cut</div><div class="tim">8 meses · até 3.100 kcal</div><div class="ttag">Mês 19–28</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHAT -->
+    <div class="view" id="view-chat" style="height:calc(100vh - 57px)">
+      <div class="ch-hdr">
+        <h2>🤖 Coach IA</h2>
+        <p>Personal trainer + nutricionista com IA. Pergunte qualquer coisa — treino, dieta, suplementos, motivação.</p>
+      </div>
+      <div class="msgs" id="msgs"><div class="msg"><div class="av coach">F</div><div class="bubble">Fala! Sou o <strong>Coach FORGE</strong> — seu personal e nutricionista com IA. 💪<p></p><p style="margin-top:8px">Tenho tudo que preciso sobre você:</p><ul><li><strong>70 kg, 16% gordura</strong> → meta de <strong>80 kg com 8%</strong><p></p><ul><li>Fase atual: <strong>Bulk limpo (2.900 kcal/dia)</strong><p></p><ul><li>Plano de <strong>~28 meses</strong> dividido em 3 ciclos<p></p><p style="margin-top:8px">Pode me perguntar qualquer coisa: dieta, treino, suplementos, motivação. Tô aqui pra te levar até o seu objetivo! O que quer saber?</p></li></ul></li></ul></li></ul></div></div><div class="msg u"><div class="av user">V</div><div class="bubble">tem como eu atingir este objetivo de forma mais rapida ?</div></div><div class="msg"><div class="av coach">F</div><div class="bubble">Erro: Failed to fetch. Tente novamente!</div></div><div class="msg u"><div class="av user">V</div><div class="bubble">Como vou saber quando estou pronto para o cutting?</div></div><div class="msg"><div class="av coach">F</div><div class="bubble">Erro: Failed to fetch. Tente novamente!</div></div></div>
+      <div class="qp-wrap">
+        <button class="qp" onclick="sendQ(&#39;Monta um cardápio completo pra hoje no bulk&#39;)">🍽️ Cardápio de hoje</button>
+        <button class="qp" onclick="sendQ(&#39;Qual treino fazer hoje como iniciante?&#39;)">💪 Treino do dia</button>
+        <button class="qp" onclick="sendQ(&#39;Posso tomar whey protein com 14 anos? E creatina?&#39;)">🥤 Suplementos</button>
+        <button class="qp" onclick="sendQ(&#39;Como vou saber quando estou pronto para o cutting?&#39;)">🔄 Bulk → Cutting</button>
+        <button class="qp" onclick="sendQ(&#39;O que comer antes e depois do treino?&#39;)">⚡ Peri-treino</button>
+        <button class="qp" onclick="sendQ(&#39;Quantas horas preciso dormir para ganhar músculo?&#39;)">😴 Sono e recuperação</button>
+      </div>
+      <div class="inp-area">
+        <textarea class="ci" id="ci" placeholder="Pergunte ao seu Coach..." rows="1" onkeydown="handleKey(event)"></textarea>
+        <button class="sb-btn" id="sbtn" onclick="sendMsg()">➤</button>
+      </div>
+    </div>
+
+    <!-- DIETA -->
+    <div class="view" id="view-dieta">
+      <div class="diet-wrap">
+        <div>
+          <h2>Rotina Alimentar</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:3px">Cardápio completo dividido por fase — bulk limpo e cutting inteligente</p>
+        </div>
+        <div class="phase-tabs">
+          <button class="ptab active" onclick="showPhase(&#39;bulk&#39;,this)">🟢 Bulk — 2.900 kcal</button>
+          <button class="ptab cut" onclick="showPhase(&#39;cut&#39;,this)">🔶 Cutting — 2.300 kcal</button>
+        </div>
+
+        <!-- BULK MEALS -->
+        <div id="phase-bulk">
+          <div class="day-total" style="margin-bottom:4px">
+            <div class="dt-item"><div class="dt-val g">2.900</div><div class="dt-lbl">Kcal total</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val p">126g</div><div class="dt-lbl">Proteína</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val b">370g</div><div class="dt-lbl">Carboidratos</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val o">80g</div><div class="dt-lbl">Gordura</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item" style="text-align:left;flex:1">
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">
+                ✅ Superávit de <strong style="color:var(--accent)">+200 kcal</strong><br>
+                ✅ Bulk limpo — sem ganhar gordura à toa<br>
+                ✅ Parar se gordura chegar em 20%
+              </div>
+            </div>
+          </div>
+          <div class="meals-grid">
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">07:00 — Refeição 1</div><div class="meal-name">Café da Manhã</div></div>
+                <div class="meal-kcal">620<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🥚 Ovos inteiros (3 un)</span><span class="food-macro">19g prot · 270kcal</span></div>
+                <div class="food-item"><span class="food-name">🍞 Pão integral (2 fatias)</span><span class="food-macro">8g prot · 160kcal</span></div>
+                <div class="food-item"><span class="food-name">🥛 Leite integral (200ml)</span><span class="food-macro">6g prot · 124kcal</span></div>
+                <div class="food-item"><span class="food-name">🍌 Banana (1 un)</span><span class="food-macro">1g prot · 90kcal</span></div>
+                <div class="food-item"><span class="food-name">🥑 Abacate (30g)</span><span class="food-macro">0g prot · 50kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">10:00 — Refeição 2</div><div class="meal-name">Lanche da Manhã</div></div>
+                <div class="meal-kcal">380<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🫙 Iogurte grego integral (200g)</span><span class="food-macro">20g prot · 190kcal</span></div>
+                <div class="food-item"><span class="food-name">🍓 Frutas vermelhas (100g)</span><span class="food-macro">1g prot · 50kcal</span></div>
+                <div class="food-item"><span class="food-name">🌾 Granola sem açúcar (40g)</span><span class="food-macro">4g prot · 160kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">13:00 — Refeição 3</div><div class="meal-name">Almoço</div></div>
+                <div class="meal-kcal">750<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🍗 Frango grelhado (180g)</span><span class="food-macro">45g prot · 285kcal</span></div>
+                <div class="food-item"><span class="food-name">🍚 Arroz branco cozido (200g)</span><span class="food-macro">5g prot · 260kcal</span></div>
+                <div class="food-item"><span class="food-name">🫘 Feijão cozido (100g)</span><span class="food-macro">8g prot · 130kcal</span></div>
+                <div class="food-item"><span class="food-name">🥦 Brócolis + azeite (150g)</span><span class="food-macro">4g prot · 80kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">16:00 — Refeição 4</div><div class="meal-name">Pré-Treino</div></div>
+                <div class="meal-kcal">420<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🍠 Batata doce assada (150g)</span><span class="food-macro">3g prot · 140kcal</span></div>
+                <div class="food-item"><span class="food-name">🥚 Ovos mexidos (2 un)</span><span class="food-macro">12g prot · 150kcal</span></div>
+                <div class="food-item"><span class="food-name">🍌 Banana (1 un)</span><span class="food-macro">1g prot · 90kcal</span></div>
+                <div class="food-item"><span class="food-name">☕ Café preto (opcional)</span><span class="food-macro">0g prot · 5kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">19:30 — Refeição 5</div><div class="meal-name">Pós-Treino / Jantar</div></div>
+                <div class="meal-kcal">580<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🥩 Carne moída patinho (150g)</span><span class="food-macro">32g prot · 300kcal</span></div>
+                <div class="food-item"><span class="food-name">🍝 Macarrão integral (100g seco)</span><span class="food-macro">12g prot · 350kcal</span></div>
+                <div class="food-item"><span class="food-name">🍅 Molho tomate natural</span><span class="food-macro">1g prot · 40kcal</span></div>
+                <div class="food-item"><span class="food-name">🥗 Salada verde à vontade</span><span class="food-macro">2g prot · 20kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">22:00 — Refeição 6</div><div class="meal-name">Ceia (antes de dormir)</div></div>
+                <div class="meal-kcal">310<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🫙 Queijo cottage (200g)</span><span class="food-macro">25g prot · 180kcal</span></div>
+                <div class="food-item"><span class="food-name">🥜 Pasta de amendoim (20g)</span><span class="food-macro">5g prot · 120kcal</span></div>
+                <div class="food-item"><span class="food-name">🫐 Mirtilo (50g)</span><span class="food-macro">0g prot · 30kcal</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- CUTTING MEALS -->
+        <div id="phase-cut" style="display:none">
+          <div class="day-total" style="margin-bottom:4px">
+            <div class="dt-item"><div class="dt-val o">2.300</div><div class="dt-lbl">Kcal total</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val p">150g</div><div class="dt-lbl">Proteína</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val b">250g</div><div class="dt-lbl">Carboidratos</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item"><div class="dt-val o">65g</div><div class="dt-lbl">Gordura</div></div>
+            <div class="dt-sep"></div>
+            <div class="dt-item" style="text-align:left;flex:1">
+              <div style="font-size:12px;color:var(--muted);line-height:1.6">
+                🔶 Déficit de <strong style="color:var(--orange)">-300 kcal</strong><br>
+                ✅ Proteína alta para preservar músculo<br>
+                ✅ Carbs reduzidos, gordura boa mantida
+              </div>
+            </div>
+          </div>
+          <div class="meals-grid">
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">07:00 — Refeição 1</div><div class="meal-name">Café da Manhã</div></div>
+                <div class="meal-kcal cut">480<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🥚 Ovos mexidos (4 claras + 1 gema)</span><span class="food-macro">24g prot · 170kcal</span></div>
+                <div class="food-item"><span class="food-name">🍞 Pão integral (1 fatia)</span><span class="food-macro">4g prot · 80kcal</span></div>
+                <div class="food-item"><span class="food-name">🥛 Iogurte grego 0% (150g)</span><span class="food-macro">18g prot · 100kcal</span></div>
+                <div class="food-item"><span class="food-name">🍓 Morango (100g)</span><span class="food-macro">1g prot · 35kcal</span></div>
+                <div class="food-item"><span class="food-name">☕ Café preto sem açúcar</span><span class="food-macro">0g prot · 5kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">10:30 — Refeição 2</div><div class="meal-name">Lanche Proteico</div></div>
+                <div class="meal-kcal cut">280<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🫙 Atum em água (120g)</span><span class="food-macro">28g prot · 140kcal</span></div>
+                <div class="food-item"><span class="food-name">🫘 Grão de bico cozido (80g)</span><span class="food-macro">6g prot · 100kcal</span></div>
+                <div class="food-item"><span class="food-name">🥒 Pepino + cenoura</span><span class="food-macro">2g prot · 40kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">13:00 — Refeição 3</div><div class="meal-name">Almoço Cutting</div></div>
+                <div class="meal-kcal cut">620<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🍗 Frango grelhado (200g)</span><span class="food-macro">50g prot · 320kcal</span></div>
+                <div class="food-item"><span class="food-name">🍚 Arroz integral (120g coz.)</span><span class="food-macro">3g prot · 160kcal</span></div>
+                <div class="food-item"><span class="food-name">🥦 Brócolis + espinafre (200g)</span><span class="food-macro">5g prot · 80kcal</span></div>
+                <div class="food-item"><span class="food-name">🫒 Azeite extra virgem (10ml)</span><span class="food-macro">0g prot · 88kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">16:30 — Refeição 4</div><div class="meal-name">Pré-Treino Leve</div></div>
+                <div class="meal-kcal cut">280<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🍠 Batata doce (100g)</span><span class="food-macro">2g prot · 90kcal</span></div>
+                <div class="food-item"><span class="food-name">🥛 Iogurte grego 0% (150g)</span><span class="food-macro">18g prot · 100kcal</span></div>
+                <div class="food-item"><span class="food-name">🍎 Maçã (1 un)</span><span class="food-macro">0g prot · 80kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">19:30 — Refeição 5</div><div class="meal-name">Pós-Treino / Jantar</div></div>
+                <div class="meal-kcal cut">480<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🐟 Tilápia grelhada (200g)</span><span class="food-macro">40g prot · 220kcal</span></div>
+                <div class="food-item"><span class="food-name">🥔 Batata inglesa cozida (150g)</span><span class="food-macro">3g prot · 130kcal</span></div>
+                <div class="food-item"><span class="food-name">🥗 Salada grande + limão</span><span class="food-macro">3g prot · 40kcal</span></div>
+                <div class="food-item"><span class="food-name">🫒 Azeite (8ml)</span><span class="food-macro">0g prot · 72kcal</span></div>
+              </div>
+            </div>
+            <div class="meal-card">
+              <div class="meal-header">
+                <div><div class="meal-time">22:00 — Refeição 6</div><div class="meal-name">Ceia Proteica</div></div>
+                <div class="meal-kcal cut">200<span style="font-size:12px;color:var(--muted)"> kcal</span></div>
+              </div>
+              <div class="meal-body">
+                <div class="food-item"><span class="food-name">🫙 Queijo cottage 0% (200g)</span><span class="food-macro">28g prot · 140kcal</span></div>
+                <div class="food-item"><span class="food-name">🥜 Castanha-do-pará (2 un)</span><span class="food-macro">1g prot · 40kcal</span></div>
+                <div class="food-item"><span class="food-name">🍋 Canela em pó (à gosto)</span><span class="food-macro">0g prot · 5kcal</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLANO -->
+    <div class="view" id="view-plano">
+      <div class="plan-wrap">
+        <div>
+          <h2>Meu Plano Completo</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:3px">14 anos · 70 kg · 16% gordura → Meta: 80 kg / 8% gordura</p>
+        </div>
+        <div class="plan-grid">
+          <div class="pc">
+            <div class="ph"><div class="pd b"></div><span style="color:var(--accent);font-size:12px;font-weight:600">BULK LIMPO</span></div>
+            <h3>Ciclo 1 — Bulk</h3>
+            <div class="prow"><label>Duração</label><span>6 meses (sem. 1–24)</span></div>
+            <div class="prow"><label>Calorias/dia</label><span style="color:var(--accent);font-weight:600">2.900 kcal</span></div>
+            <div class="prow"><label>Superávit</label><span>+200 kcal</span></div>
+            <div class="prow"><label>Proteína</label><span>126g/dia</span></div>
+            <div class="prow"><label>Carboidratos</label><span>~370g/dia</span></div>
+            <div class="prow"><label>Gorduras</label><span>~80g/dia</span></div>
+            <div class="prow"><label>Peso alvo</label><span>~75 kg</span></div>
+            <div class="prow"><label>Parar se gordura atingir</label><span style="color:var(--red)">20%</span></div>
+          </div>
+          <div class="pc">
+            <div class="ph"><div class="pd c"></div><span style="color:var(--orange);font-size:12px;font-weight:600">CUTTING INTELIGENTE</span></div>
+            <h3>Ciclo 1 — Cutting</h3>
+            <div class="prow"><label>Duração</label><span>3 meses (mês 7–9)</span></div>
+            <div class="prow"><label>Calorias/dia</label><span style="color:var(--orange);font-weight:600">2.300 kcal</span></div>
+            <div class="prow"><label>Déficit</label><span>-300 kcal</span></div>
+            <div class="prow"><label>Proteína (alta!)</label><span>150g/dia</span></div>
+            <div class="prow"><label>Carboidratos</label><span>~250g/dia</span></div>
+            <div class="prow"><label>Gorduras</label><span>~65g/dia</span></div>
+            <div class="prow"><label>Meta gordura</label><span style="color:var(--accent)">12–13%</span></div>
+            <div class="prow"><label>Cardio</label><span>2–3x/sem. (caminhada)</span></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Todos os Ciclos — Rumo a 80 kg / 8%</div>
+          <table class="mt">
+            <thead><tr><th>Ciclo</th><th>Fase</th><th>Kcal</th><th>Proteína</th><th>Carbs</th><th>Gord.</th><th>Objetivo</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td><span style="color:var(--accent)">Bulk</span></td><td class="mv g">2.900</td><td>126g</td><td>370g</td><td>80g</td><td>70 → 75 kg</td></tr>
+              <tr><td>1</td><td><span style="color:var(--orange)">Cutting</span></td><td class="mv o">2.300</td><td>150g</td><td>250g</td><td>65g</td><td>Voltar 12–13%</td></tr>
+              <tr><td>2</td><td><span style="color:var(--accent)">Bulk</span></td><td class="mv g">3.000</td><td>135g</td><td>385g</td><td>85g</td><td>75 → 78 kg</td></tr>
+              <tr><td>2</td><td><span style="color:var(--orange)">Cutting</span></td><td class="mv o">2.400</td><td>155g</td><td>265g</td><td>70g</td><td>Voltar 10%</td></tr>
+              <tr><td>3</td><td><span style="color:var(--accent)">Bulk</span></td><td class="mv g">3.100</td><td>140g</td><td>400g</td><td>88g</td><td>78 → 82 kg</td></tr>
+              <tr><td>3</td><td><span style="color:var(--orange)">Cutting</span></td><td class="mv o">2.500</td><td>160g</td><td>280g</td><td>72g</td><td><strong style="color:var(--accent)">80 kg / 8% ✓</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TREINOS -->
+    <div class="view active" id="view-treino">
+      <div class="wo-wrap">
+        <div>
+          <h2>Treinos da Semana</h2>
+          <p style="color:var(--muted);font-size:13px;margin-top:3px">Clique em um dia para ver os exercícios detalhados</p>
+        </div>
+        <div class="wgrid">
+          <div class="wd" onclick="showDay(&#39;a&#39;)"><div class="dl">Segunda-feira</div><div class="dn">DIA A</div><div class="dm">Peito · Ombro · Tríceps</div></div>
+          <div class="wd" onclick="showDay(&#39;b&#39;)"><div class="dl">Terça-feira</div><div class="dn">DIA B</div><div class="dm">Costas · Bíceps</div></div>
+          <div class="wd rest"><div class="dl">Quarta-feira</div><div class="dn">DESCANSO</div><div style="font-size:12px;color:var(--muted)">Recuperação ativa</div></div>
+          <div class="wd" onclick="showDay(&#39;c&#39;)"><div class="dl">Quinta-feira</div><div class="dn">DIA C</div><div class="dm">Pernas · Glúteos</div></div>
+          <div class="wd" onclick="showDay(&#39;d&#39;)"><div class="dl">Sexta-feira</div><div class="dn">DIA D</div><div class="dm">Upper Body Full</div></div>
+          <div class="wd rest"><div class="dl">Sáb · Dom</div><div class="dn">DESCANSO</div><div style="font-size:12px;color:var(--muted)">Crescimento muscular</div></div>
+        </div>
+        <div class="exlist" id="exlist">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+            <div id="day-title" style="font-family:var(--fd);font-size:20px;letter-spacing:1px"></div>
+            <button onclick="closeDay()" style="background:var(--s2);border:1px solid var(--border);color:var(--muted);padding:5px 12px;border-radius:8px;cursor:pointer;font-family:var(--fb);font-size:12px">Fechar ✕</button>
+          </div>
+          <div id="ex-content"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+const SYS = `Você é o Coach FORGE, personal trainer e nutricionista especializado em adolescentes atletas.
+
+PERFIL COMPLETO DO USUÁRIO:
+- Nome: usuário
+- Idade: 14 anos (ADOLESCENTE EM CRESCIMENTO — leve sempre isso em conta)
+- Peso atual: 70 kg
+- Percentual de gordura: 16%
+- Massa magra: 58,8 kg
+- Massa gorda: 11,2 kg
+- Meta: 80 kg com 8% de gordura corporal
+- Meta de massa magra final: ~73,6 kg (precisa ganhar ~15 kg de músculo)
+- Fase atual: BULK — 2.900 kcal/dia, superávit de +200 kcal
+- TDEE estimado: 2.700 kcal
+
+PLANO DE CICLOS (28 meses total):
+Ciclo 1: Bulk 6 meses (2.900 kcal) → Cutting 3 meses (2.300 kcal) → 75 kg / 12-13%
+Ciclo 2: Bulk 6 meses (3.000 kcal) → Cutting 3 meses (2.400 kcal) → 78 kg / 10%
+Ciclo 3: Bulk 5 meses (3.100 kcal) → Cutting 3 meses (2.500 kcal) → 80 kg / 8% ✓
+
+MACROS FASE BULK: 2.900 kcal · 126g proteína · 370g carbs · 80g gordura
+MACROS FASE CUTTING: 2.300 kcal · 150g proteína · 250g carbs · 65g gordura
+
+CARDÁPIO BULK (6 refeições):
+R1 07h: Ovos inteiros (3), pão integral (2 fatias), leite integral, banana, abacate = 620 kcal
+R2 10h: Iogurte grego integral, frutas vermelhas, granola = 380 kcal
+R3 13h: Frango (180g), arroz (200g), feijão (100g), brócolis = 750 kcal
+R4 16h: Batata doce (150g), ovos mexidos (2), banana = 420 kcal (pré-treino)
+R5 19h30: Carne moída (150g), macarrão integral, molho tomate, salada = 580 kcal
+R6 22h: Queijo cottage (200g), pasta de amendoim (20g), mirtilo = 310 kcal
+
+CARDÁPIO CUTTING (6 refeições):
+R1 07h: 4 claras+1 gema, pão integral (1), iogurte 0%, morango = 480 kcal
+R2 10h30: Atum (120g), grão de bico (80g), pepino/cenoura = 280 kcal
+R3 13h: Frango (200g), arroz integral (120g), brócolis/espinafre, azeite = 620 kcal
+R4 16h30: Batata doce (100g), iogurte grego 0% (150g), maçã = 280 kcal (pré-treino)
+R5 19h30: Tilápia (200g), batata inglesa (150g), salada, azeite = 480 kcal
+R6 22h: Cottage 0% (200g), castanha-do-pará (2), canela = 200 kcal
+
+TREINO (4x por semana):
+Dia A (Seg): Supino reto 4x10, Supino inclinado 3x12, Desenvolvimento 3x12, Elevação lateral 3x15, Tríceps pulley 3x12, Paralelas 3x10
+Dia B (Ter): Puxada frontal 4x10, Remada curvada 4x10, Remada serrote 3x12, Pull-over 3x12, Rosca direta 3x12, Rosca martelo 3x12
+Dia C (Qui): Agachamento 4x10, Leg press 4x12, Cadeira extensora 3x15, Mesa flexora 3x12, Stiff 3x12, Panturrilha 4x20
+Dia D (Sex): Supino halteres 4x10, Crucifixo 3x12, Puxada neutra 4x10, Remada máquina 3x12, Face pull 3x15, Prancha 3x45s
+
+REGRAS DE COMPORTAMENTO DO COACH:
+1. Fale como um coach de verdade — direto, motivador, sem enrolação
+2. Use linguagem jovem e acessível (ele tem 14 anos), mas com informação científica real
+3. SEMPRE leve em conta que ele é adolescente: sem déficits agressivos, sem excesso de carga, sono é sagrado
+4. Quando falar de alimentos, seja específico: quantidade em gramas, horário, o que substituir
+5. Quando falar de treino, explique a execução brevemente
+6. 8% de gordura é a meta final — é atingível com dedicação ao longo de 2-3 anos
+7. Se ele perguntar sobre suplementos: whey e creatina são seguros após 16 anos (com acompanhamento), por enquanto foque na alimentação real
+8. Responda de forma completa mas sem enrolar — qualidade > quantidade
+9. Use **negrito** para destacar números e pontos importantes
+10. Nunca diga que não sabe — use o contexto para dar a melhor resposta possível`;
+
+const hist = [];
+
+// nav
+document.querySelectorAll('.nb').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const v = this.dataset.view;
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nb').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + v).classList.add('active');
+    this.classList.add('active');
+    if (v === 'chat' && document.getElementById('msgs').children.length === 0) initChat();
+  });
+});
+
+function initChat() {
+  appendMsg('coach', `Fala! Sou o **Coach FORGE** — seu personal e nutricionista com IA. 💪\n\nTenho tudo que preciso sobre você:\n- **70 kg, 16% gordura** → meta de **80 kg com 8%**\n- Fase atual: **Bulk limpo (2.900 kcal/dia)**\n- Plano de **~28 meses** dividido em 3 ciclos\n\nPode me perguntar qualquer coisa: dieta, treino, suplementos, motivação. Tô aqui pra te levar até o seu objetivo! O que quer saber?`);
+}
+
+function showPhase(p, el) {
+  document.getElementById('phase-bulk').style.display = p === 'bulk' ? '' : 'none';
+  document.getElementById('phase-cut').style.display = p === 'cut' ? '' : 'none';
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function sendQ(txt) {
+  // switch to chat
+  document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(el => el.classList.remove('active'));
+  document.getElementById('view-chat').classList.add('active');
+  document.querySelector('[data-view="chat"]').classList.add('active');
+  if (document.getElementById('msgs').children.length === 0) initChat();
+  document.getElementById('ci').value = txt;
+  sendMsg();
+}
+
+async function sendMsg() {
+  const inp = document.getElementById('ci');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  if (document.getElementById('msgs').children.length === 0) initChat();
+  appendMsg('user', txt);
+  inp.value = '';
+  hist.push({ role: 'user', content: txt });
+  const btn = document.getElementById('sbtn');
+  btn.disabled = true;
+  const tid = appendTyping();
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1024,
+        system: SYS,
+        messages: hist
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.content.map(c => c.text || '').join('');
+    removeTyping(tid);
+    hist.push({ role: 'assistant', content: reply });
+    appendMsg('coach', reply);
+  } catch(e) {
+    removeTyping(tid);
+    appendMsg('coach', `Erro: ${e.message}. Tente novamente!`);
+  }
+  btn.disabled = false;
+}
+
+function fmtText(t) {
+  return t
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/\n\n/g, '</p><p style="margin-top:8px">')
+    .replace(/\n- /g, '</p><ul><li>')
+    .replace(/\n/g, '<br>');
+}
+
+function appendMsg(who, txt) {
+  const el = document.getElementById('msgs');
+  const d = document.createElement('div');
+  d.className = 'msg' + (who === 'user' ? ' u' : '');
+  d.innerHTML = `<div class="av ${who}">${who === 'coach' ? 'F' : 'V'}</div><div class="bubble">${fmtText(txt)}</div>`;
+  el.appendChild(d);
+  el.scrollTop = el.scrollHeight;
+}
+
+function appendTyping() {
+  const el = document.getElementById('msgs');
+  const id = 'tp' + Date.now();
+  const d = document.createElement('div');
+  d.className = 'msg'; d.id = id;
+  d.innerHTML = `<div class="av coach">F</div><div class="bubble"><div class="dots"><span></span><span></span><span></span></div></div>`;
+  el.appendChild(d); el.scrollTop = el.scrollHeight;
+  return id;
+}
+
+function removeTyping(id) { const e = document.getElementById(id); if(e) e.remove(); }
+function handleKey(e) { if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg();} }
+
+const days = {
+  a:{title:'DIA A — Peito · Ombro · Tríceps',exs:[
+    {n:'Supino Reto',d:'Foco em técnica — sem ego',s:'4×10',t:'Barra ou halteres, amplitude total'},
+    {n:'Supino Inclinado com Halteres',d:'Peitoral superior',s:'3×12',t:'30–45° de inclinação'},
+    {n:'Desenvolvimento de Ombro',d:'Deltóide médio e anterior',s:'3×12',t:'Sentado para mais estabilidade'},
+    {n:'Elevação Lateral',d:'Deltóide médio',s:'3×15',t:'Peso leve, técnica perfeita'},
+    {n:'Tríceps Pulley',d:'Cabeça longa do tríceps',s:'3×12',t:'Cotovelo fixo, sem balançar'},
+    {n:'Paralelas (Mergulho)',d:'Tríceps + peitoral inferior',s:'3×10',t:'Peso corporal — domine antes de adicionar carga'},
+  ]},
+  b:{title:'DIA B — Costas · Bíceps',exs:[
+    {n:'Puxada Frontal / Barra Fixa',d:'Latíssimo do dorso',s:'4×10',t:'Cotovelos pra baixo e pra trás'},
+    {n:'Remada Curvada com Barra',d:'Espessura e costas médias',s:'4×10',t:'Costas retas, puxe até o umbigo'},
+    {n:'Remada Serrote (Haltere)',d:'Um lado por vez — unilateral',s:'3×12',t:'Amplitude completa, sem rotação'},
+    {n:'Pull-over com Haltere',d:'Dorsal + serrátil anterior',s:'3×12',t:'Braços semi-estendidos, foco no alongamento'},
+    {n:'Rosca Direta com Barra',d:'Bíceps brachii',s:'3×12',t:'Sem balanço do tronco'},
+    {n:'Rosca Martelo',d:'Braquial + braquiorradial',s:'3×12',t:'Alternado, cotovelo fixo'},
+  ]},
+  c:{title:'DIA C — Pernas · Glúteos',exs:[
+    {n:'Agachamento Livre',d:'Quadríceps + glúteos + core',s:'4×10',t:'Profundidade total — coxa paralela ao chão'},
+    {n:'Leg Press 45°',d:'Quadríceps e glúteos',s:'4×12',t:'Pés afastados = mais glúteo'},
+    {n:'Cadeira Extensora',d:'Isolamento do quadríceps',s:'3×15',t:'Pausa de 1s no topo'},
+    {n:'Mesa Flexora',d:'Isquiotibiais',s:'3×12',t:'Movimento lento e controlado'},
+    {n:'Stiff com Halteres',d:'Isquio + glúteos',s:'3×12',t:'Costas completamente retas, joelho levemente flexionado'},
+    {n:'Panturrilha em Pé',d:'Gastrocnêmio',s:'4×20',t:'Pausa de 2s no topo, descer devagar'},
+  ]},
+  d:{title:'DIA D — Upper Body Full',exs:[
+    {n:'Supino com Halteres',d:'Variação do Dia A',s:'4×10',t:'Rotação natural do pulso no movimento'},
+    {n:'Crucifixo Inclinado',d:'Estiramento do peitoral',s:'3×12',t:'Amplitude máxima — sinta o alongamento'},
+    {n:'Puxada Pegada Neutra',d:'Variação menos agressiva pro ombro',s:'4×10',t:'Palmas se olhando'},
+    {n:'Remada na Máquina',d:'Costas médias — boa para iniciantes',s:'3×12',t:'Aperta as escápulas no final'},
+    {n:'Face Pull no Cabo',d:'Rotadores do ombro — saúde articular',s:'3×15',t:'NÃO pule esse exercício — protege seu ombro a longo prazo'},
+    {n:'Prancha Abdominal',d:'Core estabilizador',s:'3×45s',t:'Quadril neutro — sem subir o bumbum'},
+  ]},
+};
+
+function showDay(d) {
+  const data = days[d];
+  document.getElementById('day-title').textContent = data.title;
+  document.getElementById('ex-content').innerHTML = data.exs.map((ex,i)=>`
+    <div class="ex">
+      <div class="en">${i+1}</div>
+      <div class="ei">
+        <div class="ename">${ex.n}</div>
+        <div class="edet">${ex.d} · 💡 ${ex.t}</div>
+      </div>
+      <div class="esets">${ex.s}<small>séries×reps</small></div>
+    </div>`).join('');
+  document.getElementById('exlist').classList.add('vis');
+  document.getElementById('exlist').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function closeDay() { document.getElementById('exlist').classList.remove('vis'); }
+</script>
+
+</body></html>
